@@ -1,0 +1,110 @@
+{
+  "info": {
+    "name": "Smart Travel & Trip Planner — Place Discovery & Reviews API",
+    "_postman_id": "c7a6e08b-4a1a-4b02-9a91-81a9e771f003",
+    "description": "Postman test collection for Shared Auth + Member 3 (Flight/Place Discovery & Reviews Module).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "jwtToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth — Login (Get Bearer JWT)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"traveler@smarttravel.test\",\n  \"password\": \"password\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. External API — Discover Places & Country Info",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{baseUrl}}/api/places/discover?q=Kyoto&limit=5"
+      }
+    },
+    {
+      "name": "3. Saved Places — Create (POST /api/places)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/places",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"external_place_id\": \"osm-node-12345\",\n  \"name\": \"Changi Airport\",\n  \"category\": \"aeroway\",\n  \"country_name\": \"Singapore\",\n  \"country_code\": \"SG\",\n  \"city\": \"Singapore\",\n  \"address\": \"Airport Boulevard, Singapore\",\n  \"latitude\": 1.3644202,\n  \"longitude\": 103.9915308,\n  \"currency_code\": \"SGD\",\n  \"travel_notes\": \"Check out Jewel Rain Vortex during transit.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Saved Places — List All (GET /api/places)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{baseUrl}}/api/places"
+      }
+    },
+    {
+      "name": "5. Saved Places — Update Notes (PUT /api/places/1)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/places/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Uluwatu Temple\",\n  \"category\": \"tourism\",\n  \"travel_notes\": \"Book Kecak dance tickets online ahead of sunset.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "6. Reviews — Submit Review (POST /api/places/review)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/places/review",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"saved_place_id\": 1,\n  \"rating\": 5,\n  \"title\": \"Breathtaking cliff views\",\n  \"comment\": \"Arrive around 4:30 PM for great seating before sunset.\",\n  \"visit_date\": \"2026-11-28\"\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Reviews — Update Review (PUT /api/reviews/1)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/reviews/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rating\": 5,\n  \"title\": \"Updated: Unforgettable sunset\",\n  \"comment\": \"Well-maintained paths and amazing ocean breeze.\",\n  \"visit_date\": \"2026-11-15\"\n}"
+        }
+      }
+    },
+    {
+      "name": "8. Reviews — Delete Review (DELETE /api/reviews/1)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{baseUrl}}/api/reviews/1"
+      }
+    }
+  ]
+}
