@@ -1,0 +1,6 @@
+.env
+/vendor/
+/storage/rate_limits/
+*.log
+.DS_Store
+Thumbs.db
