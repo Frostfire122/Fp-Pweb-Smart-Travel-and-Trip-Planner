@@ -38,6 +38,8 @@
         el.classList.remove("hidden");
     }
 
+    window.SmartTravel = { apiRequest, showAlert };
+
     // -------------------------------------------------------------------------
     // Auth Forms (Login / Register / Logout)
     // -------------------------------------------------------------------------

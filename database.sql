@@ -24,10 +24,48 @@ CREATE TABLE IF NOT EXISTS users (
 
 -- ============================================================================
 -- 2. MEMBER 1 (Teammate 1): Itinerary & Destination Module
---    (Teammate 1 can expand trips & itinerary_items tables here)
+--    Relational Tables: users (1) <-> (N) trips (1) <-> (N) itinerary_items
 -- ============================================================================
--- CREATE TABLE IF NOT EXISTS trips ( ... );
--- CREATE TABLE IF NOT EXISTS itinerary_items ( ... );
+CREATE TABLE IF NOT EXISTS trips (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description TEXT DEFAULT NULL,
+    destination_city VARCHAR(100) NOT NULL,
+    destination_country VARCHAR(100) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    cover_image VARCHAR(255) DEFAULT NULL,
+    cover_color VARCHAR(20) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_trips_user (user_id),
+    INDEX idx_trips_dates (start_date, end_date),
+    CONSTRAINT fk_trips_user
+        FOREIGN KEY (user_id) REFERENCES users(id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS itinerary_items (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    trip_id INT UNSIGNED NOT NULL,
+    saved_place_id INT UNSIGNED DEFAULT NULL,
+    day_date DATE DEFAULT NULL,
+    start_time TIME DEFAULT NULL,
+    activity_title VARCHAR(150) NOT NULL,
+    location_name VARCHAR(150) DEFAULT NULL,
+    notes TEXT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_itinerary_trip (trip_id),
+    INDEX idx_itinerary_day (trip_id, day_date, start_time),
+    CONSTRAINT fk_itinerary_trip
+        FOREIGN KEY (trip_id) REFERENCES trips(id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_itinerary_saved_place
+        FOREIGN KEY (saved_place_id) REFERENCES saved_places(id)
+        ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
 -- 3. MEMBER 2 (Teammate 2): Expense & Currency Tracker Module
