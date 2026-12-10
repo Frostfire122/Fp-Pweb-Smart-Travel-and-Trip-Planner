@@ -69,6 +69,17 @@ if ($path === '/register') {
     exit;
 }
 
+// Member 1 UI: My Trips & Itinerary Planner
+if ($path === '/itinerary' || preg_match('#^/itinerary/(\d+)$#', $path, $tripRouteMatch)) {
+    if ($currentUser === null) {
+        header('Location: /login');
+        exit;
+    }
+    $initialTripId = isset($tripRouteMatch[1]) ? (int) $tripRouteMatch[1] : (isset($_GET['trip_id']) ? (int) $_GET['trip_id'] : null);
+    require __DIR__ . '/../views/itinerary/index.php';
+    exit;
+}
+
 // Member 3 UI: Flight / Place Discovery & Reviews
 if ($path === '/places') {
     if ($currentUser === null) {

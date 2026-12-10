@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../helpers/Response.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
+require_once __DIR__ . '/../controllers/ItineraryController.php';
 require_once __DIR__ . '/../controllers/PlaceReviewController.php';
 
 /**
@@ -31,9 +32,59 @@ function dispatchApiRoute(string $method, string $path): void
     }
 
     // ------------------------------------------------------------------------
-    // 2. MEMBER 1 (Teammate 1): Itinerary & Destination Endpoints
-    //    e.g. GET/POST /api/trips/{id}/itinerary
+    // 2. MEMBER 1 (Issue #1): Itinerary & Destination Endpoints
     // ------------------------------------------------------------------------
+    $itineraryController = new ItineraryController();
+
+    if ($path === '/api/trips' && $method === 'GET') {
+        $itineraryController->listTrips($_GET);
+    }
+    if ($path === '/api/trips' && $method === 'POST') {
+        $itineraryController->createTrip($input);
+    }
+    if (preg_match('#^/api/trips/(\d+)$#', $path, $m)) {
+        $tripId = (int) $m[1];
+        if ($method === 'GET') {
+            $itineraryController->showTrip($tripId);
+        }
+        if ($method === 'PUT' || $method === 'PATCH') {
+            $itineraryController->updateTrip($tripId, $input);
+        }
+        if ($method === 'DELETE') {
+            $itineraryController->deleteTrip($tripId, $input);
+        }
+    }
+    if (preg_match('#^/api/trips/(\d+)/weather$#', $path, $m) && $method === 'GET') {
+        $itineraryController->weather((int) $m[1]);
+    }
+    if (preg_match('#^/api/trips/(\d+)/itinerary$#', $path, $m)) {
+        $tripId = (int) $m[1];
+        if ($method === 'GET') {
+            $itineraryController->listItinerary($tripId, $_GET);
+        }
+        if ($method === 'POST') {
+            $itineraryController->createItineraryItem($tripId, $input);
+        }
+    }
+    if (preg_match('#^/api/trips/(\d+)/itinerary/(\d+)$#', $path, $m)) {
+        $tripId = (int) $m[1];
+        $itemId = (int) $m[2];
+        if ($method === 'PUT' || $method === 'PATCH') {
+            $itineraryController->updateItineraryItem($itemId, $input, $tripId);
+        }
+        if ($method === 'DELETE') {
+            $itineraryController->deleteItineraryItem($itemId, $input, $tripId);
+        }
+    }
+    if (preg_match('#^/api/itinerary/(\d+)$#', $path, $m)) {
+        $itemId = (int) $m[1];
+        if ($method === 'PUT' || $method === 'PATCH') {
+            $itineraryController->updateItineraryItem($itemId, $input);
+        }
+        if ($method === 'DELETE') {
+            $itineraryController->deleteItineraryItem($itemId, $input);
+        }
+    }
 
     // ------------------------------------------------------------------------
     // 3. MEMBER 2 (Teammate 2): Expense & Currency Tracker Endpoints

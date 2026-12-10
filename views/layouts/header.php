@@ -15,10 +15,12 @@ $pageTitle = $pageTitle ?? 'Smart Travel & Trip Planner';
 <body>
 <header class="topbar">
     <div class="container topbar-inner">
-        <a href="/places" class="brand">Smart Travel &amp; Trip Planner</a>
+        <a href="/itinerary" class="brand">Smart Travel &amp; Trip Planner</a>
         <nav class="nav-links">
             <?php if (!empty($currentUser)): ?>
-                <a href="/places" class="active">Place Discovery &amp; Reviews</a>
+                <?php $currentNavPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/'; ?>
+                <a href="/itinerary" class="<?= str_starts_with($currentNavPath, '/itinerary') ? 'active' : '' ?>">My Trips</a>
+                <a href="/places" class="<?= str_starts_with($currentNavPath, '/places') ? 'active' : '' ?>">Place Discovery &amp; Reviews</a>
                 <span class="user-badge">
                     <?= Validator::escapeHtml($currentUser['name']) ?>
                     <small>(<?= Validator::escapeHtml($currentUser['role']) ?>)</small>
